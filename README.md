@@ -113,7 +113,8 @@ The CareVoice exercise embeds 50 synthetic support FAQs with the local
 Sentence-Transformers `all-MiniLM-L6-v2` model and stores cosine-searchable
 vectors in a persistent local Qdrant collection. The 10 test questions and
 expected FAQ IDs are written in `data/test_queries.json` before evaluation.
-Install the optional search dependencies, build the local index, and measure
+The optional search dependencies use CPU-only PyTorch, so no GPU or CUDA
+runtime is required. Install them, build the local index, and measure
 hit-rate@3:
 
 ```bash

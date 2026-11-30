@@ -116,7 +116,7 @@ def embed_faqs(
         client.create_collection(
             collection_name=collection_name,
             vectors_config=models.VectorParams(
-                size=model.get_sentence_embedding_dimension(),
+                size=len(vectors[0]),
                 distance=models.Distance.COSINE,
             ),
         )
