@@ -1,0 +1,12 @@
+[
+  {"question":"How can I regain access after forgetting my sign-in password?","expected_answer_id":"faq-001"},
+  {"question":"The confirmation message hasn't shown up in my inbox.","expected_answer_id":"faq-006"},
+  {"question":"I need to move my visit with the clinician to a different day.","expected_answer_id":"faq-008"},
+  {"question":"Where can I look at the results from my blood work?","expected_answer_id":"faq-016"},
+  {"question":"Can my medication be sent to a different drugstore?","expected_answer_id":"faq-020"},
+  {"question":"The amount on my statement looks incorrect. How do I challenge the charge?","expected_answer_id":"faq-027"},
+  {"question":"What do I do if someone needs immediate help in a life-threatening situation?","expected_answer_id":"faq-042"},
+  {"question":"Who should I call about a broken device supplied by the clinic?","expected_answer_id":"faq-043"},
+  {"question":"How do I allow a relative to help manage my profile?","expected_answer_id":"faq-048"},
+  {"question":"I don't want alerts reminding me about upcoming visits anymore.","expected_answer_id":"faq-050"}
+]
