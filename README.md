@@ -107,6 +107,28 @@ estimate and excludes any pricing adjustments such as prompt caching.
 The Anthropic SDK retries rate-limit and server errors with exponential
 backoff, up to five retries per request.
 
+## Day 7: CareVoice semantic FAQ search
+
+The CareVoice exercise embeds 50 synthetic support FAQs with the local
+Sentence-Transformers `all-MiniLM-L6-v2` model and stores cosine-searchable
+vectors in a persistent local Qdrant collection. The 10 test questions and
+expected FAQ IDs are written in `data/test_queries.json` before evaluation.
+The optional search dependencies use CPU-only PyTorch, so no GPU or CUDA
+runtime is required. Install them, build the local index, and measure
+hit-rate@3:
+
+```bash
+uv sync --all-groups --extra search
+uv run python scripts/embed.py
+uv run python scripts/search.py
+```
+
+The first run downloads the embedding model; Qdrant's local database is kept
+in the ignored `data/qdrant/` directory. Search accepts a question as an
+optional argument, for example `uv run python scripts/search.py "How do I reset my password?"`.
+The evaluation reports a hit when the expected FAQ ID appears anywhere in
+the top three results.
+
 ## Day 5: Equipment triager
 
 The `triage` CLI turns one equipment complaint into Pydantic-validated JSON.
