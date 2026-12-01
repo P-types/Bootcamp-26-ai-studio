@@ -129,6 +129,38 @@ optional argument, for example `uv run python scripts/search.py "How do I reset 
 The evaluation reports a hit when the expected FAQ ID appears anywhere in
 the top three results.
 
+## Day 8: CareVoice PDF ingestion
+
+Put the three source manuals in `data/manuals/`. Install both optional
+dependency groups, then parse each PDF with PyMuPDF, create word-based chunks,
+embed them locally, and store them in separate Qdrant collections:
+
+```bash
+uv sync --all-groups --extra search --extra ingestion
+uv run python scripts/ingest_manuals.py --strategy both
+```
+
+Use `--strategy fixed` or `--strategy heading` to ingest only one strategy.
+Fixed chunks default to 500 words with 75 words of overlap. Heading chunks use
+PDF heading cues and paragraph boundaries, splitting oversized sections at the
+same maximum size. Both strategies retain source filename, page, section, and
+strategy in each chunk's Qdrant payload. The `carevoice_manuals_fixed` and
+`carevoice_manuals_heading` collections are independent of the FAQ collection.
+Chunk sizes and overlap can be changed with `--chunk-size` and `--overlap`.
+
+The comparison command reports average chunk sizes and evaluates hit-rate@3
+against manually labeled source/page pairs:
+
+```bash
+uv run python scripts/compare_manual_chunks.py --labels data/manual_relevance.json
+```
+
+The label file must contain one entry per saved question, each with a non-empty
+`relevant_pages` array of `{ "source": "manual.pdf", "page": 1 }` objects. The
+10 saved evaluation questions are labeled for FAQ IDs, not manual passages;
+do not treat those FAQ labels as manual ground truth. Without the label file,
+hit-rates are reported as unmeasured.
+
 ## Day 5: Equipment triager
 
 The `triage` CLI turns one equipment complaint into Pydantic-validated JSON.
