@@ -1,0 +1,12 @@
+[
+  {"question":"என் உள்நுழைவு கடவுச்சொல்லை மறந்துவிட்டேன். மீண்டும் கணக்கை அணுகுவது எப்படி?","expected_answer_id":"faq-001"},
+  {"question":"உறுதிப்படுத்தும் மின்னஞ்சல் எனக்கு வரவில்லை. என்ன செய்யலாம்?","expected_answer_id":"faq-006"},
+  {"question":"I need to move my visit with the clinician to a different day.","expected_answer_id":"faq-008"},
+  {"question":"எனது இரத்தப் பரிசோதனை முடிவுகளை எங்கே பார்க்கலாம்?","expected_answer_id":"faq-016"},
+  {"question":"Can my medication be sent to a different drugstore?","expected_answer_id":"faq-020"},
+  {"question":"The amount on my statement looks incorrect. How do I challenge the charge?","expected_answer_id":"faq-027"},
+  {"question":"உயிருக்கு ஆபத்தான அவசரநிலையில் நான் என்ன செய்ய வேண்டும்?","expected_answer_id":"faq-042"},
+  {"question":"Who should I call about a broken device supplied by the clinic?","expected_answer_id":"faq-043"},
+  {"question":"How do I allow a relative to help manage my profile?","expected_answer_id":"faq-048"},
+  {"question":"வரவிருக்கும் சந்திப்புகளுக்கான நினைவூட்டல்களை நிறுத்துவது எப்படி?","expected_answer_id":"faq-050"}
+]

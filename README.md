@@ -187,3 +187,23 @@ uv run triage-evaluate --prompt-version v2
 
 The evaluator prints the measured overall exact-match accuracy; scores are
 model- and prompt-dependent and are not prefilled as if measured.
+
+## Day 9: CareVoice hybrid retrieval
+
+The hybrid benchmark compares the existing local dense baseline against
+OpenRouter dense embeddings + BM25 (fused with reciprocal-rank fusion), then
+reranks the fused top 20 with OpenRouter's rerank endpoint. The 10-query set
+contains both Tamil and English questions; ask a Tamil-speaking teammate to
+review the Tamil translations. Add an OpenRouter key to `.env` as
+`OPENROUTER_API_KEY` (or use the existing lowercase `openrouter_api_key`
+setting). API usage may incur charges.
+
+```bash
+uv sync --all-groups --extra search
+uv run python scripts/benchmark_hybrid.py
+```
+
+The command requires the Day 7 local FAQ index and writes measured
+hit-rate@3 results and per-query rankings to [benchmark.md](benchmark.md).
+The embedding and reranker model IDs can be changed with
+`OPENROUTER_EMBEDDING_MODEL` and `OPENROUTER_RERANKER_MODEL`.
