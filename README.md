@@ -230,3 +230,23 @@ checks with a stub generator; they are not a live-model security certification.
 Prompt injection cannot be eliminated by prompting alone. The PII masking
 patterns cover common email, Indian phone, Aadhaar-like, and payment-card
 formats, not every sensitive-data type.
+
+## Day 11: CareVoice RAG evaluations
+
+The 30-row [golden set](data/golden_set.csv) contains user questions,
+reference answers, and matching FAQ IDs. Install the evaluation extras and run
+the RAGAS faithfulness, answer relevancy, and context precision metrics:
+
+```bash
+uv sync --all-groups --extra search --extra evaluation
+uv run python scripts/evaluate_rag.py
+```
+
+The runner retrieves 20 candidates, reranks them to 3, generates grounded
+answers through OpenRouter, writes per-question scores to `eval_scores.csv`,
+and summarizes the weakest metric and applied prompt/retrieval fix in
+`eval_report.md`. Set `LANGFUSE_PUBLIC_KEY`, `LANGFUSE_SECRET_KEY`, and
+optionally `LANGFUSE_HOST` in `.env` to send privacy-masked run traces to
+Langfuse. Generation and RAGAS judge requests use OpenRouter and may incur
+charges. Without Langfuse credentials the evaluation still runs, but tracing
+is explicitly reported as disabled.

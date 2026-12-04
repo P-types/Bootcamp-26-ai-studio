@@ -188,6 +188,7 @@ class OpenRouterClient:
                     {"role": "user", "content": user_prompt},
                 ],
                 "temperature": 0,
+                "max_tokens": 300,
             },
         )
         response.raise_for_status()
