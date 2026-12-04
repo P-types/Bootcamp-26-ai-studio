@@ -169,6 +169,38 @@ class OpenRouterClient:
             ranked.append((index, float(score)))
         return ranked
 
+    def chat_completion(
+        self,
+        *,
+        model: str,
+        system_prompt: str,
+        user_prompt: str,
+    ) -> str:
+        if not model.strip() or not system_prompt.strip() or not user_prompt.strip():
+            raise ValueError("Chat completion requires a model and non-empty prompts")
+
+        response = self._client.post(
+            "/chat/completions",
+            json={
+                "model": model,
+                "messages": [
+                    {"role": "system", "content": system_prompt},
+                    {"role": "user", "content": user_prompt},
+                ],
+                "temperature": 0,
+            },
+        )
+        response.raise_for_status()
+        body = response.json()
+        choices = body.get("choices") if isinstance(body, dict) else None
+        if not isinstance(choices, list) or not choices or not isinstance(choices[0], dict):
+            raise ValueError("OpenRouter returned an unexpected chat completion response")
+        message = choices[0].get("message")
+        content = message.get("content") if isinstance(message, dict) else None
+        if not isinstance(content, str) or not content.strip():
+            raise ValueError("OpenRouter returned an empty chat completion")
+        return content.strip()
+
 
 def build_bm25(faqs: Sequence[FAQ]) -> BM25Okapi:
     if not faqs:
