@@ -32,6 +32,15 @@ def test_openrouter_client_parses_embeddings_and_rerank() -> None:
                     ]
                 },
             )
+        if request.url.path.endswith("/chat/completions"):
+            return httpx.Response(
+                200,
+                json={
+                    "choices": [
+                        {"message": {"content": "Grounded answer [manual.pdf, page 1]."}}
+                    ]
+                },
+            )
         return httpx.Response(
             200,
             json={
@@ -53,6 +62,11 @@ def test_openrouter_client_parses_embeddings_and_rerank() -> None:
             (1, 0.9),
             (0, 0.2),
         ]
+        assert client.chat_completion(
+            model="test/model",
+            system_prompt="Use evidence.",
+            user_prompt="What is in the manual?",
+        ) == "Grounded answer [manual.pdf, page 1]."
 
 
 def test_openrouter_rerank_rejects_invalid_document_index() -> None:

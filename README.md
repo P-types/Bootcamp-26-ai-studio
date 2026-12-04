@@ -207,3 +207,26 @@ The command requires the Day 7 local FAQ index and writes measured
 hit-rate@3 results and per-query rankings to [benchmark.md](benchmark.md).
 The embedding and reranker model IDs can be changed with
 `OPENROUTER_EMBEDDING_MODEL` and `OPENROUTER_RERANKER_MODEL`.
+
+## Day 10: CareVoice grounded answers and guardrails
+
+The RAG CLI searches the Day 8 manual collection, masks common PII patterns in
+the question and passages, refuses low-scoring evidence, and requires citations
+that exactly match retrieved source/page metadata. It calls the OpenRouter chat
+API; set `OPENROUTER_CHAT_MODEL` in `.env` if you want to use another supported
+model. First ingest manuals with `uv run python scripts/ingest_manuals.py
+--strategy heading`, then run:
+
+```bash
+uv sync --all-groups --extra search --extra ingestion
+uv run python scripts/rag.py "How should I clean the device?"
+uv run pytest tests/test_rag.py
+```
+
+The default score threshold is 0.35 cosine similarity and can be changed with
+`--score-threshold`. See [guardrails.md](guardrails.md) for the five
+attack-control test results. These deterministic tests validate application
+checks with a stub generator; they are not a live-model security certification.
+Prompt injection cannot be eliminated by prompting alone. The PII masking
+patterns cover common email, Indian phone, Aadhaar-like, and payment-card
+formats, not every sensitive-data type.
