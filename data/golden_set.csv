@@ -1,0 +1,31 @@
+question,reference,source_id
+"How do I reset my password?","Choose Forgot password on the sign-in screen and follow the reset link sent to your registered email address.",faq-001
+"What should I do if my account is locked?","Wait 15 minutes and try again. If it remains locked, contact CareVoice support to verify your account.",faq-002
+"How can I create a CareVoice account?","Select Create account in the app and provide your name, email address, and requested verification details.",faq-003
+"How do I verify my email address?","Open the verification message from CareVoice and select Verify email. The link expires after 24 hours.",faq-004
+"Where can I change my phone number?","Open Profile, choose Contact information, update your phone number, and complete the verification prompt.",faq-005
+"I did not receive the email verification link. What can I do?","Check your spam folder and confirm the email address in your profile. From Account settings, request a new verification email.",faq-006
+"How do I book an appointment?","Open Appointments, select Find a provider, choose an available time, and confirm the booking.",faq-007
+"Can I reschedule an upcoming appointment?","Open Appointments, select the visit, choose Reschedule, and pick a new time from the available slots.",faq-008
+"How do I cancel a scheduled appointment?","Open Appointments, select the visit, and choose Cancel appointment. Review the cancellation policy before confirming.",faq-009
+"How do I join a telehealth appointment?","Open the appointment details a few minutes before the visit and select Join video visit. Allow camera and microphone access.",faq-010
+"My video appointment has started but the join button is missing.","Refresh the appointment page and check that you are signed in to the correct account. If the link is still missing, contact support.",faq-011
+"How can I find a provider who is accepting appointments?","Use Find a provider and filter by specialty, location, and available appointment dates.",faq-012
+"Where can I check whether my appointment is confirmed?","Confirmed visits appear in Appointments with the date, time, provider, and visit type.",faq-013
+"How can I view my medical records?","Open Health records from the main menu to view documents shared with your CareVoice account.",faq-014
+"Can I upload a document for my care team?","Open Health records, select Upload document, choose a file, and follow the prompts to share it with your care team.",faq-015
+"Where do I see my lab or blood test results?","Open Health records and select Test results. Results appear there after the provider has released them.",faq-016
+"When will my test results be ready?","Result timing varies by test. Contact the ordering provider if results are not available after the timeframe they gave you.",faq-017
+"How do I send a message to my provider?","Open Messages, select your provider, and send a non-urgent message. For urgent concerns, contact your provider by phone.",faq-018
+"How can I request a prescription refill?","Open Medications, select the prescription, and choose Request refill. Your prescriber must approve the request.",faq-019
+"Can I change which pharmacy receives my prescription?","Open the prescription details, select Change pharmacy, and choose or add the pharmacy you want to use.",faq-020
+"Where can I see my current medications?","Open Medications in your account to review the medication list shared by your care team.",faq-021
+"How can I download a copy of my bill?","Open Billing, select the visit or statement, and choose Download statement to save a PDF copy.",faq-022
+"How do I pay a bill online?","Open Billing, select the outstanding statement, choose Pay, and follow the secure payment steps.",faq-023
+"How can I check whether my insurance plan is accepted?","Use Find a provider and open the provider's Insurance section, or contact the provider's office to confirm coverage.",faq-024
+"Where can I update my insurance information?","Open Profile, choose Insurance, and add or update your plan details and insurance card images.",faq-025
+"My insurance claim was denied. Who can help?","Contact your insurance plan for the reason for denial, then contact the billing office if you need help with your statement.",faq-026
+"I think I was charged the wrong amount. How do I dispute it?","Open Billing and select Contact billing for the statement in question. Include the statement date and amount, but do not send full card details.",faq-027
+"How do I request a refund for a payment?","Contact the billing office from the relevant statement in Billing. Refund eligibility and timing depend on the provider.",faq-028
+"What payment methods can I use for my bill?","Available payment methods are shown during checkout in Billing. Accepted options may vary by provider.",faq-029
+"Is financial assistance available for my bill?","Contact the billing office listed on your statement to ask about financial assistance or payment plans.",faq-030
