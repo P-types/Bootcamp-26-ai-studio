@@ -268,3 +268,24 @@ Open `http://127.0.0.1:8000/docs` for interactive OpenAPI documentation.
 The `/ask` request accepts a question plus optional `limit` and
 `score_threshold` values and returns the answer, citations, and refusal reason
 from the existing grounded RAG pipeline.
+
+## Day 14: OpsPilot LangGraph agent
+
+The OpsPilot CLI uses LangGraph to run an Anthropic tool-calling agent with
+`rag_search`, `ticket_lookup`, and a safe arithmetic `calculator`. Every tool
+call pauses for explicit human approval, and the CLI prints a step trace. The
+agent stops after eight model steps by default.
+
+Set `ANTHROPIC_API_KEY` in `.env`, then run:
+
+```bash
+uv sync --all-groups
+uv run opspilot-agent "Look up ticket OP-1001 and calculate 2 + 3"
+uv run pytest tests/test_opspilot_agent.py
+```
+
+The ticket lookup uses synthetic rows in
+[data/opspilot_tickets.csv](data/opspilot_tickets.csv). RAG search uses the
+existing CareVoice manual index, so ingest the manuals before approving a
+`rag_search` call. See [conversations.md](conversations.md) for ten
+deterministic test conversations and their results.
