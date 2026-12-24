@@ -250,3 +250,21 @@ optionally `LANGFUSE_HOST` in `.env` to send privacy-masked run traces to
 Langfuse. Generation and RAGAS judge requests use OpenRouter and may incur
 charges. Without Langfuse credentials the evaluation still runs, but tracing
 is explicitly reported as disabled.
+
+## Day 13: CareVoice FastAPI service
+
+The service in [app/main.py](app/main.py) exposes `GET /health` and
+authenticated `POST /ask`. `/health` only reports process readiness and does
+not call the RAG or LLM services. Set `CAREVOICE_API_KEY` and send it as the
+`X-API-Key` header to `/ask`.
+
+```bash
+uv sync --all-groups
+CAREVOICE_API_KEY=local-test-key uv run uvicorn app.main:app --reload
+uv run pytest tests/test_api.py
+```
+
+Open `http://127.0.0.1:8000/docs` for interactive OpenAPI documentation.
+The `/ask` request accepts a question plus optional `limit` and
+`score_threshold` values and returns the answer, citations, and refusal reason
+from the existing grounded RAG pipeline.
