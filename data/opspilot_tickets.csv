@@ -1,0 +1,4 @@
+ticket_id,customer_name,service_date,service_type,status
+OP-1001,Alex Morgan,2026-12-01,repair,open
+OP-1002,Jordan Lee,2026-12-02,amc,in_progress
+OP-1003,Sam Taylor,2026-12-03,installation,closed
