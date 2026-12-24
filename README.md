@@ -250,3 +250,10 @@ optionally `LANGFUSE_HOST` in `.env` to send privacy-masked run traces to
 Langfuse. Generation and RAGAS judge requests use OpenRouter and may incur
 charges. Without Langfuse credentials the evaluation still runs, but tracing
 is explicitly reported as disabled.
+
+## Day 12: RAG Week consolidation
+
+The [Day 12 recap](day12.md) contains a 10-question RAG quiz with an answer
+key, a Blog #2 draft, and the week retro. It records measured retrieval and
+evaluation results separately from work that is still blocked by missing
+documents or API credentials.
