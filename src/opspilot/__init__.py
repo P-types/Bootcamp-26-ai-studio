@@ -1,1 +1,1 @@
-"""OpsPilot document processing tools."""
+"""OpsPilot operations and document-processing tools."""
