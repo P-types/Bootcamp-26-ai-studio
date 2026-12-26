@@ -3260,6 +3260,7 @@ dependencies = [
 [package.optional-dependencies]
 analysis = [
     { name = "pandas" },
+    { name = "scikit-learn" },
 ]
 evaluation = [
     { name = "langfuse" },
@@ -3302,6 +3303,7 @@ requires-dist = [
     { name = "qdrant-client", marker = "extra == 'search'", specifier = ">=1.12" },
     { name = "ragas", marker = "extra == 'evaluation'", specifier = ">=0.3" },
     { name = "rank-bm25", marker = "extra == 'search'", specifier = ">=0.2.2" },
+    { name = "scikit-learn", marker = "extra == 'analysis'", specifier = ">=1.5" },
     { name = "sentence-transformers", marker = "extra == 'search'", specifier = ">=3.3" },
     { name = "sqlglot", specifier = ">=25.0" },
     { name = "torch", marker = "extra == 'search'", specifier = ">=2.0", index = "https://download.pytorch.org/whl/cpu" },

@@ -343,3 +343,23 @@ transaction with a five-second timeout. The generated SQL, rows, and a concise
 explanation are printed as JSON. The 15-case offline safety log is in
 [safety_log.md](safety_log.md); its accepted cases test validation, not model
 accuracy or live database results.
+
+
+## Day 17: Synthetic payment risk scoring
+
+The risk demo combines explainable duplicate-invoice, bank-account-change, and
+round-$1,000 rules with an Isolation Forest anomaly score. Its separate,
+synthetic [label and bank-history file](data/vendor_payment_risk_labels.csv)
+keeps the Day 3 CSV and database schema unchanged; the labels support the
+measured precision@10 and are not model inputs.
+
+```bash
+uv sync --all-groups --extra analysis
+uv run python scripts/risk.py
+uv run pytest tests/test_risk.py
+```
+
+The script writes `vendor_payment_risk_scores.csv` with rule, anomaly, combined
+risk, seeded label, and reason columns, prints the top ten, and reports
+precision@10. This seeded sample reports precision@10 = 0.30 (3/10); round
+amounts are review signals rather than confirmed fraud.
