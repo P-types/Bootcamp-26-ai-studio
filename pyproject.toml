@@ -22,6 +22,7 @@ dependencies = [
 chat = "chatbot.chat:main"
 triage = "tickets.triager:main"
 triage-evaluate = "tickets.evaluation:main"
+invoice-extract = "opspilot.invoices:main"
 opspilot-agent = "opspilot.agent:main"
 
 [project.optional-dependencies]

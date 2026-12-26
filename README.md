@@ -289,3 +289,29 @@ The ticket lookup uses synthetic rows in
 existing CareVoice manual index, so ingest the manuals before approving a
 `rag_search` call. See [conversations.md](conversations.md) for ten
 deterministic test conversations and their results.
+
+## Day 15: Invoice document extraction
+
+The invoice pipeline sends PDF and common image files to Claude vision, validates
+the extracted schema, recomputes line extensions and GST, and sends any
+arithmetic failure or confidence score below `0.85` to a human-review queue.
+Confidence combines the model's per-field estimates with independent
+completeness and arithmetic checks; it is not a substitute for manual review.
+The repository does not include invoice samples, so provide your 15 approved
+sample documents in a local directory. Do not commit real or sensitive invoices.
+
+Set `ANTHROPIC_API_KEY` in `.env`, then process a batch:
+
+```bash
+uv run invoice-extract ./my-invoices --output-dir ./output/invoices
+uv run invoice-extract ./my-invoices --ground-truth ./invoice-labels.csv
+uv run pytest tests/test_invoices.py
+```
+
+The output directory contains one JSON result per document, `approval_queue.json`,
+and `accuracy.csv`. The accuracy sheet reports exact per-field matches against
+hand-labeled CSV rows; include a `filename` column and columns named after the
+extracted fields. For `line_items`, store a JSON array in each CSV cell. Without
+ground truth, accuracy counts remain blank rather than implying a measured score.
+PDFs and images are sent to Anthropic; use Tesseract or another local OCR engine
+first when documents must not leave your environment.

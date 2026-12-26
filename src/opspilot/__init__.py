@@ -1,1 +1,1 @@
-"""LangGraph-powered operations assistant."""
+"""OpsPilot operations and document-processing tools."""
