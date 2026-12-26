@@ -363,3 +363,25 @@ The script writes `vendor_payment_risk_scores.csv` with rule, anomaly, combined
 risk, seeded label, and reason columns, prints the top ten, and reports
 precision@10. This seeded sample reports precision@10 = 0.30 (3/10); round
 amounts are review signals rather than confirmed fraud.
+
+## Day 19: OpsPilot MCP tools
+
+The local stdio MCP server exposes `search_manuals` for safe, PII-masked
+manual passages and `create_service_ticket` for validated tickets. The
+OpsPilot agent connects to these tools over MCP and keeps its existing
+human-approval step before execution. New tickets are appended to the ignored
+local file `data/mcp_service_tickets.csv`; configure
+`OPSPILOT_MCP_TICKETS_PATH` to use another path. Manual search requires an
+ingested `carevoice_manuals_heading` collection.
+
+```bash
+uv sync --all-groups
+uv run mcp-server
+uv run opspilot-agent "Search the manuals for cleaning instructions."
+uv run pytest tests/test_mcp_server.py tests/test_opspilot_agent.py
+```
+
+To inspect the server interactively, run
+`npx @modelcontextprotocol/inspector uv run mcp-server`.
+The server uses stdio and is intended for local development; protect ticket
+creation with authentication and authorization before exposing it remotely.

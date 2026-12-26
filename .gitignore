@@ -23,6 +23,7 @@ htmlcov/
 .ruff_cache/
 .mypy_cache/
 data/qdrant/
+data/mcp_service_tickets.csv
 
 # Editor and operating-system files
 .idea/
