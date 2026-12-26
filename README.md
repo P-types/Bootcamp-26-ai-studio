@@ -315,3 +315,31 @@ extracted fields. For `line_items`, store a JSON array in each CSV cell. Without
 ground truth, accuracy counts remain blank rather than implying a measured score.
 PDFs and images are sent to Anthropic; use Tesseract or another local OCR engine
 first when documents must not leave your environment.
+
+## Day 16: Safe Text-to-SQL
+
+Provision the database role before using the LLM. After loading the Day 3
+`vendor_payments` table, run the role script as a database administrator; it
+prompts for a password without echoing it and grants only `SELECT` on the
+allow-listed table:
+
+```bash
+psql -X -d vendor_payments -f scripts/provision_readonly_role.sql
+```
+
+Set `ANTHROPIC_API_KEY` and `DATABASE_URL` in `.env`. The connection string must
+authenticate as `text_to_sql_reader`; do not use an owner/admin account. Then
+ask a question:
+
+```bash
+uv run text-to-sql "Which vendors have the highest total spend?"
+uv run pytest tests/test_text_to_sql.py
+```
+
+SQLGlot parses exactly one PostgreSQL `SELECT`, checks every table reference
+against `public.vendor_payments`, rejects unsafe functions and mutations, and
+requires an integer `LIMIT` from 1 to 500. Execution also starts a read-only
+transaction with a five-second timeout. The generated SQL, rows, and a concise
+explanation are printed as JSON. The 15-case offline safety log is in
+[safety_log.md](safety_log.md); its accepted cases test validation, not model
+accuracy or live database results.
