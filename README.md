@@ -419,3 +419,34 @@ See [web/README.md](web/README.md) for frontend setup and the UI screenshot.
 ![CareVoice answer with a citation and saved feedback](web/screenshots/carevoice-chat.png)
 
 The chat screenshot uses a representative sample response.
+
+## Day 21: English and Tamil voice loop
+
+[voice_loop.py](src/carevoice/voice_loop.py) runs pre-recorded clips through
+STT, a concise OpenRouter answer, and Sarvam TTS. English clips use Deepgram
+Nova-3 STT; Tamil clips use Sarvam
+Saaras v4, with filenames containing `codemix` selecting Sarvam's code-mixed
+transcription mode. The script records STT, LLM, TTS, and total wall-clock
+latency in milliseconds for exactly five clips and writes generated speech to
+the ignored local `data/voice_outputs/` directory.
+
+Add five clips (English and Tamil, each no longer than 30 seconds) to the
+ignored `data/voice_clips/` directory. Prefix filenames with `en-` or `ta-`,
+for example `en-01.wav`, `ta-01.wav`, or `ta-codemix-01.wav`. The clips are
+uploaded to Deepgram or Sarvam for transcription, and transcripts are sent to
+OpenRouter; use only audio you have permission to process. Set `DEEPGRAM_API_KEY`,
+`SARVAM_API_KEY`, and `OPENROUTER_API_KEY` in `.env`, then install the updated
+dependencies:
+
+```bash
+uv sync --all-groups
+uv run voice-loop transcribe data/voice_clips/en-01.wav --language en
+uv run voice-loop run --input-dir data/voice_clips
+uv run pytest tests/test_voice_loop.py
+```
+
+The measured table is written to [latency.md](latency.md). The checked-in report
+is explicitly marked pending until five real clips and provider credentials are
+available; it contains no fabricated timings. Review the ignored local
+transcripts/clip content for Tamil and code-mixed errors, then summarize only
+non-sensitive observations in the report.

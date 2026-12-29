@@ -25,6 +25,8 @@ htmlcov/
 data/qdrant/
 data/mcp_service_tickets.csv
 data/feedback.sqlite3
+data/voice_clips/
+data/voice_outputs/
 web/public/manuals/
 
 # Editor and operating-system files
