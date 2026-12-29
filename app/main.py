@@ -1,11 +1,17 @@
 from __future__ import annotations
 
+import json
 import logging
 import os
+import sqlite3
 import time
-from typing import Annotated
+from collections.abc import Iterator
+from pathlib import Path
+from typing import Annotated, Literal
+from uuid import UUID
 
 from fastapi import Depends, FastAPI, Header, HTTPException, Request
+from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, Field
 
 from carevoice.rag import RAGAnswer, answer_question
@@ -41,6 +47,15 @@ class HealthResponse(BaseModel):
     status: str
 
 
+class FeedbackRequest(BaseModel):
+    message_id: UUID
+    rating: Literal["up", "down"]
+
+
+class FeedbackResponse(BaseModel):
+    status: Literal["saved"]
+
+
 @app.middleware("http")
 async def log_requests(request: Request, call_next):
     started = time.perf_counter()
@@ -54,6 +69,36 @@ async def log_requests(request: Request, call_next):
         duration_ms,
     )
     return response
+
+
+def _sse(event: str, payload: object) -> str:
+    return f"event: {event}\ndata: {json.dumps(payload)}\n\n"
+
+
+def _event_stream(payload: AskRequest) -> Iterator[str]:
+    yield _sse("status", {"message": "Searching manuals and validating citations"})
+    try:
+        answer = answer_question(
+            payload.question,
+            limit=payload.limit,
+            score_threshold=payload.score_threshold,
+        )
+    except FileNotFoundError:
+        yield _sse("error", {"detail": "RAG evidence store is unavailable"})
+        return
+    except ValueError as exc:
+        yield _sse("error", {"detail": str(exc)})
+        return
+
+    for start in range(0, len(answer.answer), 24):
+        yield _sse("delta", {"text": answer.answer[start : start + 24]})
+
+    citations = [
+        {"source": source, "page": page}
+        for source, page in answer.citations
+    ]
+    yield _sse("citations", citations)
+    yield _sse("done", {"refused": answer.refused, "reason": answer.reason})
 
 
 def require_api_key(
@@ -83,8 +128,16 @@ def health() -> HealthResponse:
 def ask(
     payload: AskRequest,
     api_key: Annotated[str, Depends(require_api_key)],
-) -> AskResponse:
+    request: Request,
+) -> AskResponse | StreamingResponse:
     del api_key
+    if "text/event-stream" in request.headers.get("accept", ""):
+        return StreamingResponse(
+            _event_stream(payload),
+            media_type="text/event-stream",
+            headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"},
+        )
+
     try:
         result: RAGAnswer = answer_question(
             payload.question,
@@ -108,3 +161,40 @@ def ask(
         refused=result.refused,
         reason=result.reason,
     )
+
+
+def _save_feedback(feedback: FeedbackRequest) -> None:
+    database_path = Path(
+        os.getenv("CAREVOICE_FEEDBACK_DB", "data/feedback.sqlite3")
+    )
+    database_path.parent.mkdir(parents=True, exist_ok=True)
+    with sqlite3.connect(database_path) as connection:
+        connection.execute(
+            """
+            CREATE TABLE IF NOT EXISTS feedback (
+                message_id TEXT PRIMARY KEY,
+                rating TEXT NOT NULL CHECK (rating IN ('up', 'down')),
+                created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+            )
+            """
+        )
+        connection.execute(
+            """
+            INSERT INTO feedback (message_id, rating)
+            VALUES (?, ?)
+            ON CONFLICT(message_id) DO UPDATE SET
+                rating = excluded.rating,
+                created_at = CURRENT_TIMESTAMP
+            """,
+            (str(feedback.message_id), feedback.rating),
+        )
+
+
+@app.post("/feedback", response_model=FeedbackResponse)
+def submit_feedback(
+    payload: FeedbackRequest,
+    api_key: Annotated[str, Depends(require_api_key)],
+) -> FeedbackResponse:
+    del api_key
+    _save_feedback(payload)
+    return FeedbackResponse(status="saved")

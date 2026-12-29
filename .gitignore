@@ -24,6 +24,8 @@ htmlcov/
 .mypy_cache/
 data/qdrant/
 data/mcp_service_tickets.csv
+data/feedback.sqlite3
+web/public/manuals/
 
 # Editor and operating-system files
 .idea/
