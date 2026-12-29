@@ -363,3 +363,59 @@ The script writes `vendor_payment_risk_scores.csv` with rule, anomaly, combined
 risk, seeded label, and reason columns, prints the top ten, and reports
 precision@10. This seeded sample reports precision@10 = 0.30 (3/10); round
 amounts are review signals rather than confirmed fraud.
+
+## Day 19: OpsPilot MCP tools
+
+The local stdio MCP server exposes `search_manuals` for safe, PII-masked
+manual passages and `create_service_ticket` for validated tickets. The
+OpsPilot agent connects to these tools over MCP and keeps its existing
+human-approval step before execution. New tickets are appended to the ignored
+local file `data/mcp_service_tickets.csv`; configure
+`OPSPILOT_MCP_TICKETS_PATH` to use another path. Manual search requires an
+ingested `carevoice_manuals_heading` collection.
+
+```bash
+uv sync --all-groups
+uv run mcp-server
+uv run opspilot-agent "Search the manuals for cleaning instructions."
+uv run pytest tests/test_mcp_server.py tests/test_opspilot_agent.py
+```
+
+To inspect the server interactively, run
+`npx @modelcontextprotocol/inspector uv run mcp-server`.
+The server uses stdio and is intended for local development; protect ticket
+creation with authentication and authorization before exposing it remotely.
+
+## Day 20: Streaming CareVoice chat UI
+
+The Next.js App Router frontend streams validated answers from the authenticated
+FastAPI `/ask` endpoint using Server-Sent Events. Answers include linked
+source/page citation chips, and thumbs-up/down feedback is stored locally in
+`data/feedback.sqlite3`. `/ask` keeps its default JSON response for existing
+clients; send `Accept: text/event-stream` to receive the stream. The answer is
+validated against retrieved evidence before any text is sent to the browser.
+
+Set `CAREVOICE_API_KEY` for FastAPI and use the same value in `web/.env.local`.
+Configure OpenRouter and ingest the CareVoice manuals as described for Day 10,
+then run the API and frontend in separate terminals:
+
+```bash
+CAREVOICE_API_KEY=local-test-key uv run uvicorn app.main:app --reload
+cd web
+cp .env.example .env.local
+# Set CAREVOICE_API_KEY in .env.local to the API's key.
+npm install
+npm run dev
+```
+
+Open `http://localhost:3000`. To make citation chips open local PDFs, place the
+manuals in `web/public/manuals/`; alternatively set
+`NEXT_PUBLIC_MANUALS_BASE_URL` to a URL serving those files. API feedback is
+protected by the same API key and never stores the user's question or answer.
+See [web/README.md](web/README.md) for frontend setup and the UI screenshot.
+
+![CareVoice chat welcome screen](web/screenshots/carevoice-welcome.png)
+
+![CareVoice answer with a citation and saved feedback](web/screenshots/carevoice-chat.png)
+
+The chat screenshot uses a representative sample response.

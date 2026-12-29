@@ -167,6 +167,44 @@ def test_ticket_lookup_conversation() -> None:
     assert requests[0]["tool_calls"][0]["name"] == "ticket_lookup"
 
 
+@pytest.mark.parametrize(
+    ("name", "arguments"),
+    [
+        ("search_manuals", {"query": "How do I clean it?", "limit": 5}),
+        (
+            "create_service_ticket",
+            {
+                "customer_name": "Taylor Sample",
+                "service_date": "2026-12-14",
+                "service_type": "repair",
+            },
+        ),
+    ],
+)
+def test_agent_routes_approved_mcp_tools(
+    monkeypatch, name: str, arguments: dict
+) -> None:
+    calls: list[tuple[str, dict]] = []
+
+    def fake_call_mcp_tool(name: str, arguments: dict) -> str:
+        calls.append((name, arguments))
+        return '{"ok":true}'
+
+    monkeypatch.setattr("opspilot.agent._call_mcp_tool", fake_call_mcp_tool)
+    answer, requests, _ = run_script(
+        [
+            tool_call(name, arguments),
+            AIMessage(content="The MCP tool returned successfully."),
+        ],
+        "Use an MCP tool.",
+        approvals=[True],
+    )
+
+    assert answer == "The MCP tool returned successfully."
+    assert calls == [(name, arguments)]
+    assert requests[0]["tool_calls"][0]["name"] == name
+
+
 def test_rag_search_conversation(monkeypatch) -> None:
     monkeypatch.setattr(
         "opspilot.agent.answer_question",

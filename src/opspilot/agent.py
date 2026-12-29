@@ -1,8 +1,10 @@
 from __future__ import annotations
 
 import ast
+import asyncio
 import operator
 import os
+import sys
 from collections.abc import Callable
 from pathlib import Path
 from typing import Annotated, TypedDict
@@ -17,6 +19,9 @@ from langgraph.graph import END, START, StateGraph
 from langgraph.graph.message import add_messages
 from langgraph.prebuilt import ToolNode
 from langgraph.types import Command, interrupt
+from mcp import ClientSession, StdioServerParameters
+from mcp.client.stdio import stdio_client
+from mcp.types import TextContent
 
 from carevoice.rag import answer_question
 from tickets.loader import load_csv
@@ -40,6 +45,56 @@ def ticket_lookup(ticket_id: str) -> str:
         if ticket.ticket_id.casefold() == ticket_id.strip().casefold():
             return ticket.model_dump_json()
     return f"No ticket found with ID {ticket_id!r}."
+
+
+async def _call_mcp_tool_async(name: str, arguments: dict) -> str:
+    server = StdioServerParameters(
+        command=sys.executable,
+        args=["-m", "mcp_server.server"],
+        cwd=str(Path(__file__).resolve().parents[2]),
+    )
+    async with stdio_client(server) as (read_stream, write_stream):
+        async with ClientSession(read_stream, write_stream) as session:
+            await session.initialize()
+            result = await session.call_tool(name, arguments=arguments)
+
+    text = "\n".join(
+        item.text for item in result.content if isinstance(item, TextContent)
+    )
+    if result.isError:
+        raise RuntimeError(f"MCP tool {name!r} failed: {text}")
+    if not text:
+        raise RuntimeError(f"MCP tool {name!r} returned no text result")
+    return text
+
+
+def _call_mcp_tool(name: str, arguments: dict) -> str:
+    try:
+        asyncio.get_running_loop()
+    except RuntimeError:
+        return asyncio.run(_call_mcp_tool_async(name, arguments))
+    raise RuntimeError("MCP-backed tools require the synchronous OpsPilot agent")
+
+
+@tool
+def search_manuals(query: str, limit: int = 5) -> str:
+    """Search indexed service manuals and return relevant cited snippets."""
+    return _call_mcp_tool("search_manuals", {"query": query, "limit": limit})
+
+
+@tool
+def create_service_ticket(
+    customer_name: str, service_date: str, service_type: str
+) -> str:
+    """Create and persist an open service ticket after human approval."""
+    return _call_mcp_tool(
+        "create_service_ticket",
+        {
+            "customer_name": customer_name,
+            "service_date": service_date,
+            "service_type": service_type,
+        },
+    )
 
 
 _BINARY_OPERATORS: dict[type[ast.operator], Callable[[float, float], float]] = {
@@ -83,7 +138,13 @@ def calculator(expression: str) -> str:
         return f"Calculation error: {exc}"
 
 
-TOOLS = [rag_search, ticket_lookup, calculator]
+TOOLS = [
+    rag_search,
+    ticket_lookup,
+    calculator,
+    search_manuals,
+    create_service_ticket,
+]
 
 
 class AgentState(TypedDict):
